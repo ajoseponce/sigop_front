@@ -188,7 +188,10 @@ export class StepCertificacionComponent implements OnChanges, OnDestroy {
     periodo: ['', Validators.required],
     fechaMedicion: ['', Validators.required],
     descripcion: [''],
-    numeroExpediente: ['', [Validators.required, Validators.pattern(/^\d+$/), Validators.maxLength(50)]],
+    // El expediente suele ingresarse como "número/año" (por ejemplo, 34442/2026).
+    // El año se obtiene de fechaExpediente antes de persistirlo, para no duplicarlo
+    // en la nomenclatura del certificado.
+    numeroExpediente: ['', [Validators.required, Validators.pattern(/^\d+(?:\/\d{4})?$/), Validators.maxLength(50)]],
     fechaExpediente: ['', Validators.required],
     referenciaExpediente: ['', [Validators.required, Validators.maxLength(255)]],
     items: this.fb.array([]),
@@ -338,7 +341,7 @@ export class StepCertificacionComponent implements OnChanges, OnDestroy {
         this.api.post<Certificado>(`obras/${this.obraId}/certificados`, {
           periodo,
           fojaId: foja.id,
-          numeroExpediente: this.form.controls.numeroExpediente.value,
+          numeroExpediente: this.numeroExpedienteSinAnio(),
           fechaExpediente: this.form.controls.fechaExpediente.value,
           referenciaExpediente: this.form.controls.referenciaExpediente.value?.trim(),
         }),
@@ -756,6 +759,10 @@ export class StepCertificacionComponent implements OnChanges, OnDestroy {
       'Cerrar',
       { duration: 4500 },
     );
+  }
+
+  private numeroExpedienteSinAnio(): string {
+    return this.form.controls.numeroExpediente.value?.trim().split('/')[0] ?? '';
   }
 
   editarFoja(certificado: Certificado): void {

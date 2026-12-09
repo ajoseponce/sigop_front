@@ -299,5 +299,6 @@ export async function crearInformeAvancePdf(data: InformeAvancePdfData): Promise
 }
 
 export async function descargarInformeAvancePdf(data: InformeAvancePdfData): Promise<void> {
-  (await crearInformeAvancePdf(data)).save('plan-de-trabajo-y-curva-de-inversion.pdf');
+  const sufijo = data.numeroCertificado == null ? '' : `-certificado-${data.numeroCertificado}`;
+  (await crearInformeAvancePdf(data)).save(`plan-de-trabajo-y-curva-de-inversion${sufijo}.pdf`);
 }

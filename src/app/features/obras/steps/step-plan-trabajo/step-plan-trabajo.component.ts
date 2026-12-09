@@ -124,6 +124,7 @@ export class StepPlanTrabajoComponent implements OnChanges, OnDestroy {
   filas: FilaPlan[] = [];
   meses: number[] = [];
   certificados: CertificadoPlan[] = [];
+  certificadoSeleccionadoId: number | null = null;
   anticipoFinanciero = 0;
   guardando = false;
   vistaPreviaUrl: SafeResourceUrl | null = null;
@@ -131,7 +132,8 @@ export class StepPlanTrabajoComponent implements OnChanges, OnDestroy {
   private vistaPreviaObjectUrl: string | null = null;
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['obra']) this.cargarPlan();
+    if (changes['obraId']) this.certificadoSeleccionadoId = null;
+    if (changes['obra'] || changes['obraId']) this.cargarPlan();
   }
 
   get plazoDias(): number {
@@ -171,7 +173,18 @@ export class StepPlanTrabajoComponent implements OnChanges, OnDestroy {
     return (this.contrato?.rubros ?? []).reduce((total, rubro) => total + this.montoRubro(rubro), 0);
   }
 
+  get certificadoActual(): CertificadoPlan | undefined {
+    return this.certificados.find((certificado) => certificado.id === this.certificadoSeleccionadoId)
+      ?? this.certificados.at(-1);
+  }
+
+  private get certificadosHastaSeleccion(): CertificadoPlan[] {
+    const indice = this.certificados.findIndex((certificado) => certificado.id === this.certificadoSeleccionadoId);
+    return indice < 0 ? this.certificados : this.certificados.slice(0, indice + 1);
+  }
+
   get informeAvance(): FilaInformeAvance[] {
+    const certificados = this.certificadosHastaSeleccion;
     let previstoAcumulado = 0;
     let previstoMontoAcumulado = 0;
     let realMontoAcumulado = 0;
@@ -182,7 +195,7 @@ export class StepPlanTrabajoComponent implements OnChanges, OnDestroy {
       previstoAcumulado = this.redondear(previstoAcumulado + previstoParcial);
       const previstoMontoParcial = this.redondear(this.totalContrato * previstoParcial / 100);
       previstoMontoAcumulado = this.redondear(previstoMontoAcumulado + previstoMontoParcial);
-      const certificadosMes = this.certificadosDelMes(indice);
+      const certificadosMes = this.certificadosDelMes(indice, certificados);
       const realDisponible = certificadosMes.length > 0;
       const realMontoParcial = this.redondear(certificadosMes.reduce(
         (total, certificado) => total + this.valorNumerico(certificado.montoBruto), 0,
@@ -203,7 +216,7 @@ export class StepPlanTrabajoComponent implements OnChanges, OnDestroy {
       ));
       readecuacionesAcumuladas = this.redondear(readecuacionesAcumuladas + readecuacionesParcial);
       const inversionRealAcumulada = this.redondear(inversionRealAcumuladaBase + readecuacionesAcumuladas);
-      const ultimo = this.ultimoCertificadoHastaMes(indice);
+      const ultimo = this.ultimoCertificadoHastaMes(indice, certificados);
       const realAcumulado = ultimo && this.totalContrato > 0
         ? this.redondear(ultimo.detalles.reduce((total, detalle) => total
           + this.valorNumerico(detalle.cantidadAcumulada) * this.valorNumerico(detalle.precioUnitarioSnapshot), 0,
@@ -241,7 +254,9 @@ export class StepPlanTrabajoComponent implements OnChanges, OnDestroy {
   }
 
   imprimirInforme(): void {
-    descargarInformeAvancePdf(this.datosInformePdf());
+    void descargarInformeAvancePdf(this.datosInformePdf()).catch(() => {
+      this.snack.open('No se pudo generar el PDF del plan de trabajo', 'Cerrar', { duration: 4000 });
+    });
   }
 
   async abrirVistaPrevia(): Promise<void> {
@@ -271,7 +286,7 @@ export class StepPlanTrabajoComponent implements OnChanges, OnDestroy {
   }
 
   private datosInformePdf() {
-    const certificadoActual = this.certificados.at(-1);
+    const certificadoActual = this.certificadoActual;
     const ubicacion = [
       this.obra?.seccion ? `Sección ${this.obra.seccion}` : '',
       this.obra?.parcela ? `Parcela ${this.obra.parcela}` : '',
@@ -431,20 +446,20 @@ export class StepPlanTrabajoComponent implements OnChanges, OnDestroy {
           .filter((certificado) => certificado.tipo === 'OBRA'
             && certificado.estado !== 'ANULADO'
             && certificado.periodo)
-          .sort((a, b) => String(a.periodo).localeCompare(String(b.periodo)));
+          .sort((a, b) => String(a.periodo).localeCompare(String(b.periodo)) || a.numero - b.numero);
       },
       error: () => { this.certificados = []; },
     });
   }
 
-  private certificadosDelMes(indice: number): CertificadoPlan[] {
-    return this.certificados.filter((certificado) =>
+  private certificadosDelMes(indice: number, certificados: CertificadoPlan[]): CertificadoPlan[] {
+    return certificados.filter((certificado) =>
       this.indiceMesCertificado(certificado) === indice,
     );
   }
 
-  private ultimoCertificadoHastaMes(indice: number): CertificadoPlan | null {
-    return this.certificados.reduce<CertificadoPlan | null>((ultimo, certificado) =>
+  private ultimoCertificadoHastaMes(indice: number, certificados: CertificadoPlan[]): CertificadoPlan | null {
+    return certificados.reduce<CertificadoPlan | null>((ultimo, certificado) =>
       this.indiceMesCertificado(certificado) <= indice ? certificado : ultimo,
     null);
   }
@@ -464,8 +479,9 @@ export class StepPlanTrabajoComponent implements OnChanges, OnDestroy {
   private avanceRealRubroPorMes(fila: FilaPlan): number[] {
     const montoRubro = this.redondear(this.totalContrato * fila.incidencia / 100);
     if (!montoRubro || fila.itemIds.length === 0) return this.meses.map(() => 0);
+    const certificados = this.certificadosHastaSeleccion;
     return this.meses.map((_, indice) => this.redondear(
-      this.certificadosDelMes(indice).reduce((total, certificado) => total + certificado.detalles
+      this.certificadosDelMes(indice, certificados).reduce((total, certificado) => total + certificado.detalles
         .filter((detalle) => fila.itemIds.includes(detalle.itemId))
         .reduce((subtotal, detalle) => subtotal + this.valorNumerico(detalle.montoPeriodo), 0), 0,
       ) * 100 / montoRubro,

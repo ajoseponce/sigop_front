@@ -11,7 +11,7 @@ import { Subscription, catchError, forkJoin, of } from 'rxjs';
 import { PuntoReclamo, ReclamoMapaComponent } from './reclamo-mapa.component';
 import { DELEGACIONES } from './delegaciones.data';
 
-const TIPOS = ['Poda', 'Iluminación', 'Mantenimiento de calle', 'Mantenimiento de plaza', 'Cesto de basura', 'Reductor de velocidad', 'Bacheo', 'Otro'];
+const TIPOS = ['Poda', 'Iluminación', 'Mantenimiento de calle', 'Mantenimiento de plaza', 'Contenedor de basura', 'Reductor de velocidad', 'Bacheo', 'Otro'];
 type Estado = 'SOLICITADO' | 'VISTO' | 'EN_PROCESO' | 'RESUELTO' | 'VALIDADO';
 interface Historial { id: number; estado: Estado; observacion: string | null; createdAt: string; usuario: { perfil: { nombre: string; apellido: string } | null }; }
 interface Reclamo { id: number; delegacion: string; barrio: string; tipo: string; detalle: string; estado: Estado; createdAt: string; historial: Historial[]; latitud: number | null; longitud: number | null; fotos: { id: number }[]; }

@@ -118,6 +118,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/reclamos-delegaciones/delegaciones.component').then(m => m.DelegacionesComponent),
       },
       {
+        path: 'reclamos-delegaciones/mapa',
+        loadComponent: () => import('./features/reclamos-delegaciones/mapa-reclamos.component').then(m => m.MapaReclamosComponent),
+      },
+      {
         path: 'reclamos-delegaciones/reclamos',
         loadComponent: () => import('./features/reclamos-delegaciones/reclamos.component').then(m => m.ReclamosComponent),
       },

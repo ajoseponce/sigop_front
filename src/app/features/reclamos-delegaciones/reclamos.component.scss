@@ -12,3 +12,19 @@
 .fotos { margin: 12px 0; }
 .fotos img { display: block; width: 100px; height: 78px; object-fit: cover; border-radius: 8px; }
 .fotos button { padding: 0 6px; font-size: 12px; }
+
+.accesos-evidencia {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 4px 0;
+}
+.fotos-guardadas a { flex: 1 1 155px; max-width: 300px; }
+.fotos-guardadas img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: #f1f5f9;
+}

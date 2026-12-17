@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { ApiService } from '../../core/services/api.service';
@@ -15,9 +16,10 @@ type Estado = 'SOLICITADO' | 'VISTO' | 'EN_PROCESO' | 'RESUELTO' | 'VALIDADO';
 interface Historial { id: number; estado: Estado; observacion: string | null; createdAt: string; usuario: { perfil: { nombre: string; apellido: string } | null }; }
 interface Reclamo { id: number; delegacion: string; barrio: string; tipo: string; detalle: string; estado: Estado; createdAt: string; historial: Historial[]; latitud: number | null; longitud: number | null; fotos: { id: number }[]; }
 
-@Component({ selector: 'app-reclamos-delegaciones', standalone: true, imports: [CommonModule, FormsModule, MatButtonModule, MatIconModule, MatSnackBarModule, ReclamoMapaComponent], templateUrl: './reclamos.component.html', styleUrl: './reclamos.component.scss' })
+@Component({ selector: 'app-reclamos-delegaciones', standalone: true, imports: [CommonModule, FormsModule, MatButtonModule, MatDialogModule, MatIconModule, MatSnackBarModule, ReclamoMapaComponent], templateUrl: './reclamos.component.html', styleUrl: './reclamos.component.scss' })
 export class ReclamosComponent implements OnInit, OnDestroy {
   private api = inject(ApiService); private snack = inject(MatSnackBar); private auth = inject(AuthService);
+  private readonly dialog = inject(MatDialog);
   readonly delegaciones = DELEGACIONES; readonly tipos = TIPOS;
   delegacion = ''; barrio = ''; tipo = ''; detalle = ''; guardando = false; modalAbierto = false; cargando = false;
   reclamos: Reclamo[] = []; busqueda = '';
@@ -137,9 +139,19 @@ export class ReclamosComponent implements OnInit, OnDestroy {
   }
 
   verSeguimiento(reclamo: Reclamo): void {
-    this.limpiarFotosGuardadas();
     this.reclamoGestion = reclamo;
     this.soloSeguimiento = true;
+    this.cargarFotosGuardadas(reclamo);
+  }
+
+  verFotos(reclamo: Reclamo, galeria: TemplateRef<{ $implicit: Reclamo }>): void {
+    this.cargarFotosGuardadas(reclamo);
+    this.dialog.open(galeria, { data: reclamo, width: '720px', maxWidth: '94vw' })
+      .afterClosed().subscribe(() => this.limpiarFotosGuardadas());
+  }
+
+  private cargarFotosGuardadas(reclamo: Reclamo): void {
+    this.limpiarFotosGuardadas();
     if (!reclamo.fotos?.length) return;
     this.cargandoFotos = true;
     this.cargaFotos = forkJoin(reclamo.fotos.map(foto =>
@@ -160,7 +172,8 @@ export class ReclamosComponent implements OnInit, OnDestroy {
 
   urlMapa(reclamo: Reclamo): string {
     const { latitud, longitud } = reclamo;
-    return `https://www.openstreetmap.org/?mlat=${latitud}&mlon=${longitud}#map=17/${latitud}/${longitud}`;
+    const punto = encodeURIComponent(`${latitud},${longitud}`);
+    return `https://www.google.com/maps/search/?api=1&query=${punto}`;
   }
 
   ngOnDestroy(): void {

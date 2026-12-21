@@ -89,13 +89,33 @@
 
     <div class="form-grid">
       <div class="form-field">
-        <label>Calles</label>
-        <input formControlName="calles" />
+        <label for="obra-calles">Dirección (calles)</label>
+        <input id="obra-calles" formControlName="calles" />
       </div>
     </div>
 
-
-    
+    <div formGroupName="ubicacion">
+      <h4>Ubicación en el mapa</h4>
+      <div class="form-grid form-grid-2">
+        <div class="form-field">
+          <label for="obra-latitud">Latitud</label>
+          <input id="obra-latitud" type="number" step="any" min="-90" max="90" formControlName="latitud" />
+        </div>
+        <div class="form-field">
+          <label for="obra-longitud">Longitud</label>
+          <input id="obra-longitud" type="number" step="any" min="-180" max="180" formControlName="longitud" />
+        </div>
+      </div>
+      @if (form.controls.ubicacion.hasError('coordenadasIncompletas') && form.controls.ubicacion.touched) {
+        <small role="alert">Ingresá la latitud y la longitud, o dejá ambos campos vacíos.</small>
+      }
+      @if (form.controls.ubicacion.controls.latitud.invalid || form.controls.ubicacion.controls.longitud.invalid) {
+        <small role="alert">La latitud debe estar entre −90 y 90 y la longitud entre −180 y 180.</small>
+      }
+      @if (enlaceMapa; as mapa) {
+        <a [href]="mapa" target="_blank" rel="noopener noreferrer">Ver ubicación en el mapa</a>
+      }
+    </div>
   </div>
 
   <!-- DATOS ECONÓMICOS -->

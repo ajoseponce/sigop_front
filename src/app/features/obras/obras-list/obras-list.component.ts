@@ -12,6 +12,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { forkJoin } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
+import { enlaceUbicacionObra } from '../ubicacion-obra';
 import { ObraResumenPdfData, crearResumenObraPdf } from './obra-resumen-pdf.util';
 
 @Component({
@@ -80,9 +81,12 @@ export class ObrasListComponent implements OnInit, OnDestroy {
     this.filtroNumeroLicitacionConcurso = '';
   }
 
+  readonly enlaceUbicacion = enlaceUbicacionObra;
+
   columnas: string[] = [
     'acciones',
     'nombre',
+    'ubicacion',
     'expediente',
     'empresa',
     'sistemaContratacion',

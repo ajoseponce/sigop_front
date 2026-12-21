@@ -36,8 +36,9 @@ export class ReclamosComponent implements OnInit, OnDestroy {
   readonly formatosFoto = 'image/jpeg,image/png,image/webp';
 
   readonly etiquetas: Record<Estado, string> = { SOLICITADO: 'Solicitado', VISTO: 'Visto', EN_PROCESO: 'En proceso', RESUELTO: 'Terminado', VALIDADO: 'Validado' };
-  get esOperadorDelegacion(): boolean { return this.auth.tieneRol('DELEGACION_RECLAMOS'); }
-  get esAdmin(): boolean { return this.auth.tieneRol('ADMIN'); }
+  get esOperadorDelegacion(): boolean { return !this.auth.tieneRol('ADMIN_RECLAMOS') && this.auth.tieneRol('DELEGACION_RECLAMOS'); }
+  get puedeValidar(): boolean { return this.esOperadorDelegacion || this.auth.tieneRol('ADMIN_RECLAMOS'); }
+  get esAdmin(): boolean { return this.auth.tieneRol('ADMIN') || this.auth.tieneRol('ADMIN_RECLAMOS'); }
   get delegacionAsignada(): string { return this.auth.usuario()?.perfil?.delegacion ?? ''; }
   get barrios(): string[] { return this.delegaciones.find(d => d.nombre === this.delegacion)?.barrios ?? []; }
   get reclamosFiltrados(): Reclamo[] { const texto = this.busqueda.trim().toLocaleLowerCase('es-AR'); return !texto ? this.reclamos : this.reclamos.filter(r => [r.delegacion, r.barrio, r.tipo, r.detalle, this.etiqueta(r.estado)].join(' ').toLocaleLowerCase('es-AR').includes(texto)); }
@@ -193,7 +194,7 @@ export class ReclamosComponent implements OnInit, OnDestroy {
   }
 
   guardarEstado(): void {
-    if (!this.reclamoGestion || !this.proximoEstado || (this.requiereObservacion && !this.observacionEstado.trim())) return;
+    if (!this.reclamoGestion || (!this.validando && !this.proximoEstado) || (this.requiereObservacion && !this.observacionEstado.trim())) return;
     this.gestionando = true;
     const ruta = this.validando ? `reclamos-delegaciones/${this.reclamoGestion.id}/validar` : `reclamos-delegaciones/${this.reclamoGestion.id}/estado`;
     const body = this.validando ? { observacion: this.observacionEstado.trim() } : { estado: this.proximoEstado, observacion: this.observacionEstado.trim() || undefined };

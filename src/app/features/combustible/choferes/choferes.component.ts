@@ -1,5 +1,6 @@
+import { AuthService } from '../../../core/services/auth.service';
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -21,6 +22,10 @@ type Chofer = { id: number; nombre: string; legajo: string | null; dni: string |
   styleUrls: ['./choferes.component.scss'],
 })
 export class ChoferesComponent implements OnInit {
+  private auth = inject(AuthService);
+  readonly puedeEditar = computed(() => this.auth.esAdmin() || this.auth.tieneRol('SUPERVISOR'));
+  readonly puedeEliminar = this.auth.esAdmin;
+
   private api = inject(ApiService);
   private fb = inject(FormBuilder);
   private snack = inject(MatSnackBar);
@@ -29,7 +34,7 @@ export class ChoferesComponent implements OnInit {
   cargando = signal(false);
   modalOpen = signal(false);
   editando = signal<Chofer | null>(null);
-  columnas = ['nombre', 'legajo', 'dni', 'estado', 'acciones'];
+  readonly columnas = computed(() => ['nombre', 'legajo', 'dni', 'estado', ...(this.puedeEditar() ? ['acciones'] : [])]);
 
   form = this.fb.group({
     nombre: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(150)]],
@@ -48,6 +53,7 @@ export class ChoferesComponent implements OnInit {
   }
 
   abrirModal(chofer?: Chofer) {
+    if (!this.puedeEditar()) return;
     this.editando.set(chofer ?? null);
     this.form.reset({ nombre: chofer?.nombre ?? '', legajo: chofer?.legajo ?? '', dni: chofer?.dni ?? '' });
     this.modalOpen.set(true);
@@ -63,6 +69,7 @@ export class ChoferesComponent implements OnInit {
   }
 
   guardar() {
+    if (!this.puedeEditar()) return;
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     const body = { nombre: this.form.value.nombre!.trim(), legajo: this.form.value.legajo!, dni: this.form.value.dni! };
     const op = this.editando()
@@ -75,6 +82,7 @@ export class ChoferesComponent implements OnInit {
   }
 
   eliminar(chofer: Chofer) {
+    if (!this.puedeEliminar()) return;
     if (!confirm(`¿Dar de baja al chofer ${chofer.nombre}? Sus cargas anteriores se conservarán.`)) return;
     this.api.delete(`combustible/choferes/${chofer.id}`).subscribe({
       next: () => { this.snack.open('Chofer dado de baja', '', { duration: 3000 }); this.cargar(); },

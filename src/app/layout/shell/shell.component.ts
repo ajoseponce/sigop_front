@@ -46,10 +46,10 @@ const DEFAULT_NAV_ITEMS: NavItem[] = [
     { label: 'Categorías de recursos', icon: 'category', ruta: '/panol/categorias', roles: ['ADMIN','SUPERVISOR'] },
     { label: 'Recursos y materiales', icon: 'inventory', ruta: '/panol/materiales', roles: ['ADMIN','SUPERVISOR'] },
   ]},
-  { label: 'Combustible', icon: 'local_gas_station', roles: ['ADMIN','SUPERVISOR'], hijos: [
-    { label: 'Cargas de combustible', icon: 'local_gas_station', ruta: '/combustible/cargas', roles: ['ADMIN','SUPERVISOR'] },
-    { label: 'Choferes', icon: 'badge', ruta: '/combustible/choferes', roles: ['ADMIN','SUPERVISOR'] },
-    { label: 'Estadísticas', icon: 'analytics', ruta: '/combustible/estadisticas', roles: ['ADMIN','SUPERVISOR'] },
+  { label: 'Combustible', icon: 'local_gas_station', roles: ['ADMIN','SUPERVISOR','COMBUSTIBLE'], hijos: [
+    { label: 'Cargas de combustible', icon: 'local_gas_station', ruta: '/combustible/cargas', roles: ['ADMIN','SUPERVISOR','COMBUSTIBLE'] },
+    { label: 'Choferes', icon: 'badge', ruta: '/combustible/choferes', roles: ['ADMIN','SUPERVISOR','COMBUSTIBLE'] },
+    { label: 'Estadísticas', icon: 'analytics', ruta: '/combustible/estadisticas', roles: ['ADMIN','SUPERVISOR','COMBUSTIBLE'] },
   ]},
 ];
 
@@ -80,7 +80,7 @@ export class ShellComponent implements OnInit {
   private dialog = inject(MatDialog);
 
   sidebarAbierto = signal(true);
-  navItems = signal<NavItem[]>(DEFAULT_NAV_ITEMS);
+  navItems = signal<NavItem[]>(this.menuPredeterminado());
   appVersion = '1.0.10';
 
   submenuAbierto = signal<string | null>(null);
@@ -94,7 +94,7 @@ export class ShellComponent implements OnInit {
         const nav = this.mapearMenu(items);
         if (nav.length) this.navItems.set(nav);
       },
-      error: () => this.navItems.set(DEFAULT_NAV_ITEMS),
+      error: () => this.navItems.set(this.menuPredeterminado()),
     });
   }
 
@@ -140,6 +140,13 @@ get primerRol(): string {
 
   grupoActivo(item: NavItem): boolean {
     return item.hijos?.some(hijo => (hijo.ruta && this.router.url.startsWith(hijo.ruta)) || this.grupoActivo(hijo)) ?? false;
+  }
+
+  private menuPredeterminado(): NavItem[] {
+    const roles = this.auth.usuario()?.roles;
+    return roles?.length && roles.every(rol => rol.nombre === 'COMBUSTIBLE')
+      ? DEFAULT_NAV_ITEMS.filter(item => item.roles?.includes('COMBUSTIBLE'))
+      : DEFAULT_NAV_ITEMS;
   }
 
   private mapearMenu(items: MenuApiItem[]): NavItem[] {

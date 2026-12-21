@@ -1,3 +1,4 @@
+import { AuthService } from '../../core/services/auth.service';
 import { CommonModule, DatePipe, DecimalPipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -24,6 +25,10 @@ type FiltrosConsumo = { fecha: string; interno: string; choferId: number | null;
   styleUrls: ['./combustible.component.scss'],
 })
 export class CombustibleComponent implements OnInit {
+  private auth = inject(AuthService);
+  readonly puedeEditar = computed(() => this.auth.esAdmin() || this.auth.tieneRol('SUPERVISOR'));
+  readonly puedeEliminar = this.auth.esAdmin;
+
   private api = inject(ApiService);
   private fb = inject(FormBuilder);
   private snack = inject(MatSnackBar);
@@ -36,7 +41,7 @@ export class CombustibleComponent implements OnInit {
   cargando = signal(false);
   modalOpen = signal(false);
   editando = signal<any | null>(null);
-  columnas = ['fecha', 'hora', 'interno', 'kms', 'chofer', 'litros', 'puntoCarga', 'acciones'];
+  readonly columnas = computed(() => ['fecha', 'hora', 'interno', 'kms', 'chofer', 'litros', 'puntoCarga', ...(this.puedeEditar() ? ['acciones'] : [])]);
 
   filtrosForm = this.fb.group({
     fecha: [''],
@@ -98,6 +103,7 @@ export class CombustibleComponent implements OnInit {
   }
 
   abrirModal(consumo?: any) {
+    if (!this.puedeEditar()) return;
     this.editando.set(consumo ?? null);
     this.form.reset({ fecha: consumo ? String(consumo.fecha).slice(0, 10) : this.hoy(), hora: consumo?.hora ?? '',
       choferLegajo: consumo?.choferLegajo ?? consumo?.chofer?.legajo ?? '', choferNombre: consumo?.chofer?.nombre ?? '',
@@ -138,6 +144,7 @@ export class CombustibleComponent implements OnInit {
   }
 
   guardar() {
+    if (!this.puedeEditar()) return;
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     const raw = this.form.getRawValue();
     const body = { fecha: raw.fecha!, hora: raw.hora!, choferLegajo: raw.choferLegajo!, litros: Number(raw.litros),
@@ -153,6 +160,7 @@ export class CombustibleComponent implements OnInit {
   }
 
   eliminar(consumo: any) {
+    if (!this.puedeEliminar()) return;
     if (!confirm(`¿Eliminar el consumo del interno ${consumo.interno}?`)) return;
     this.api.delete(`combustible/consumos/${consumo.id}`).subscribe({
       next: () => { this.snack.open('Consumo eliminado', '', { duration: 3000 }); this.cargarTodo(); },

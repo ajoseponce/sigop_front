@@ -1,7 +1,9 @@
 <div class="page-container fade-in-up">
   <div class="page-header">
     <div><h1>Choferes</h1><p>Gestión del personal habilitado para cargas de combustible</p></div>
-    <button mat-raised-button color="primary" (click)="abrirModal()"><mat-icon>person_add</mat-icon> Nuevo chofer</button>
+    @if (puedeEditar()) {
+      <button mat-raised-button color="primary" (click)="abrirModal()"><mat-icon>person_add</mat-icon> Nuevo chofer</button>
+    }
   </div>
 
   <div class="table-card card">
@@ -13,16 +15,16 @@
         <ng-container matColumnDef="estado"><th mat-header-cell *matHeaderCellDef>Estado</th><td mat-cell *matCellDef="let c"><span class="estado" [class.activo]="c.activo" [class.inactivo]="!c.activo">{{ c.activo ? 'Activo' : 'Baja' }}</span></td></ng-container>
         <ng-container matColumnDef="acciones"><th mat-header-cell *matHeaderCellDef>Acciones</th><td mat-cell *matCellDef="let c">
           <button mat-icon-button matTooltip="Editar" (click)="abrirModal(c)"><mat-icon>edit</mat-icon></button>
-          @if (c.activo) { <button mat-icon-button color="warn" matTooltip="Dar de baja" (click)="eliminar(c)"><mat-icon>person_off</mat-icon></button> }
+          @if (puedeEliminar() && c.activo) { <button mat-icon-button color="warn" matTooltip="Dar de baja" (click)="eliminar(c)"><mat-icon>person_off</mat-icon></button> }
         </td></ng-container>
-        <tr mat-header-row *matHeaderRowDef="columnas"></tr><tr mat-row *matRowDef="let row; columns: columnas"></tr>
+        <tr mat-header-row *matHeaderRowDef="columnas()"></tr><tr mat-row *matRowDef="let row; columns: columnas()"></tr>
       </table>
     </div>
     @if (!cargando() && choferes().length === 0) { <div class="empty-state"><mat-icon>badge</mat-icon><p>No hay choferes registrados</p></div> }
   </div>
 </div>
 
-@if (modalOpen()) {
+@if (puedeEditar() && modalOpen()) {
   <div class="modal-overlay" (click)="cerrarModal()">
     <div class="modal-card" (click)="$event.stopPropagation()">
       <div class="modal-header"><div><h2>{{ editando() ? 'Editar chofer' : 'Nuevo chofer' }}</h2><p>Los campos son obligatorios</p></div><button mat-icon-button (click)="cerrarModal()"><mat-icon>close</mat-icon></button></div>

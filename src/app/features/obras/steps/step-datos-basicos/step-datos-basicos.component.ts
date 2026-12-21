@@ -5,7 +5,7 @@ import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { enlaceUbicacionObra } from '../../ubicacion-obra';
+import { enlaceUbicacionObra, leerUbicacionObra } from '../../ubicacion-obra';
 import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 
@@ -49,14 +49,10 @@ export class StepDatosBasicosComponent implements OnChanges {
     manzana: [''],
     parcela: [''],
     calles: [''],
-    ubicacion: this.fb.group({
-      latitud: this.fb.control<number | null>(null, [Validators.min(-90), Validators.max(90)]),
-      longitud: this.fb.control<number | null>(null, [Validators.min(-180), Validators.max(180)]),
-    }, { validators: (control: AbstractControl) => {
-      const latitud = control.get('latitud')?.value;
-      const longitud = control.get('longitud')?.value;
-      return (latitud == null) === (longitud == null) ? null : { coordenadasIncompletas: true };
-    } }),
+    ubicacion: this.fb.nonNullable.control('', (control: AbstractControl<string>) => {
+      const texto = control.value.trim();
+      return !texto || leerUbicacionObra(texto) ? null : { coordenadasInvalidas: true };
+    }),
 
     presupuestoOficial: [null, [Validators.min(0)]],
     anticipo: [null, [Validators.min(0), Validators.max(100)]],
@@ -82,8 +78,7 @@ export class StepDatosBasicosComponent implements OnChanges {
   }
 
   get enlaceMapa(): string | null {
-    const { latitud, longitud } = this.form.controls.ubicacion.getRawValue();
-    return latitud == null || longitud == null ? null : enlaceUbicacionObra({ latitud, longitud });
+    return enlaceUbicacionObra(leerUbicacionObra(this.form.controls.ubicacion.value));
   }
 
   save(): void {
@@ -103,8 +98,7 @@ export class StepDatosBasicosComponent implements OnChanges {
       ? undefined
       : Number(raw.anticipo);
 
-    const { latitud, longitud } = raw.ubicacion;
-    const ubicacion = latitud == null || longitud == null ? null : { latitud, longitud };
+    const ubicacion = leerUbicacionObra(raw.ubicacion);
 
     const payload = {
       tipoObraId,
@@ -172,10 +166,9 @@ export class StepDatosBasicosComponent implements OnChanges {
         manzana: this.obra.manzana ?? '',
         parcela: this.obra.parcela ?? '',
         calles: this.obra.calles ?? '',
-        ubicacion: {
-          latitud: this.obra.ubicacion?.latitud ?? null,
-          longitud: this.obra.ubicacion?.longitud ?? null,
-        },
+        ubicacion: this.obra.ubicacion
+          ? `${this.obra.ubicacion.latitud}, ${this.obra.ubicacion.longitud}`
+          : '',
         presupuestoOficial: this.obra.presupuestoOficial ?? null,
         anticipo: this.obra.porcentajeAnticipo ?? null,
       });

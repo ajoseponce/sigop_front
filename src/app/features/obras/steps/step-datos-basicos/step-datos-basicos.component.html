@@ -94,23 +94,13 @@
       </div>
     </div>
 
-    <div formGroupName="ubicacion">
-      <h4>Ubicación en el mapa</h4>
-      <div class="form-grid form-grid-2">
-        <div class="form-field">
-          <label for="obra-latitud">Latitud</label>
-          <input id="obra-latitud" type="number" step="any" min="-90" max="90" formControlName="latitud" />
-        </div>
-        <div class="form-field">
-          <label for="obra-longitud">Longitud</label>
-          <input id="obra-longitud" type="number" step="any" min="-180" max="180" formControlName="longitud" />
-        </div>
-      </div>
-      @if (form.controls.ubicacion.hasError('coordenadasIncompletas') && form.controls.ubicacion.touched) {
-        <small role="alert">Ingresá la latitud y la longitud, o dejá ambos campos vacíos.</small>
-      }
-      @if (form.controls.ubicacion.controls.latitud.invalid || form.controls.ubicacion.controls.longitud.invalid) {
-        <small role="alert">La latitud debe estar entre −90 y 90 y la longitud entre −180 y 180.</small>
+    <div class="form-field">
+      <label for="obra-ubicacion">Ubicación en el mapa</label>
+      <input id="obra-ubicacion" type="text" formControlName="ubicacion"
+             placeholder="-27.387103344688388, -55.934013689744944" aria-describedby="obra-ubicacion-ayuda" />
+      <small id="obra-ubicacion-ayuda">Pegá la latitud y la longitud de Google Maps, separadas por una coma.</small>
+      @if (form.controls.ubicacion.invalid && form.controls.ubicacion.touched) {
+        <small role="alert">Ingresá coordenadas válidas en el formato latitud, longitud.</small>
       }
       @if (enlaceMapa; as mapa) {
         <a [href]="mapa" target="_blank" rel="noopener noreferrer">Ver ubicación en el mapa</a>

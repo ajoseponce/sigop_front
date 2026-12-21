@@ -26,12 +26,14 @@
         <ng-container matColumnDef="chofer"><th mat-header-cell *matHeaderCellDef>Chofer</th><td mat-cell *matCellDef="let c"><span class="legajo">{{ c.choferLegajo || '—' }}</span> {{ c.chofer?.nombre || c.choferNombreInformado || 'Nombre pendiente' }}</td></ng-container>
         <ng-container matColumnDef="litros"><th mat-header-cell *matHeaderCellDef>Litros</th><td mat-cell *matCellDef="let c">{{ c.litros | number:'1.0-2' }} L</td></ng-container>
         <ng-container matColumnDef="puntoCarga"><th mat-header-cell *matHeaderCellDef>Punto de carga</th><td mat-cell *matCellDef="let c">{{ c.puntoCarga.nombre }}</td></ng-container>
-        <ng-container matColumnDef="acciones"><th mat-header-cell *matHeaderCellDef>Acciones</th><td mat-cell *matCellDef="let c">
-          <button mat-icon-button matTooltip="Editar" (click)="abrirModal(c)"><mat-icon>edit</mat-icon></button>
-          @if (puedeEliminar()) {
-            <button mat-icon-button color="warn" matTooltip="Eliminar" (click)="eliminar(c)"><mat-icon>delete</mat-icon></button>
-          }
-        </td></ng-container>
+        @if (puedeEditar()) {
+          <ng-container matColumnDef="acciones"><th mat-header-cell *matHeaderCellDef>Acciones</th><td mat-cell *matCellDef="let c">
+            <button mat-icon-button matTooltip="Editar" (click)="abrirModal(c)"><mat-icon>edit</mat-icon></button>
+            @if (puedeEliminar()) {
+              <button mat-icon-button color="warn" matTooltip="Eliminar" (click)="eliminar(c)"><mat-icon>delete</mat-icon></button>
+            }
+          </td></ng-container>
+        }
         <tr mat-header-row *matHeaderRowDef="columnas()"></tr><tr mat-row *matRowDef="let row; columns: columnas()"></tr>
       </table>
     </div>

@@ -26,8 +26,9 @@ type FiltrosConsumo = { fecha: string; interno: string; choferId: number | null;
 })
 export class CombustibleComponent implements OnInit {
   private auth = inject(AuthService);
-  readonly puedeEditar = computed(() => this.auth.esAdmin() || this.auth.tieneRol('SUPERVISOR'));
-  readonly puedeEliminar = this.auth.esAdmin;
+  private readonly soloConsulta = computed(() => this.auth.tieneRol('COMBUSTIBLE'));
+  readonly puedeEditar = computed(() => !this.soloConsulta() && (this.auth.esAdmin() || this.auth.tieneRol('SUPERVISOR')));
+  readonly puedeEliminar = computed(() => !this.soloConsulta() && this.auth.esAdmin());
 
   private api = inject(ApiService);
   private fb = inject(FormBuilder);

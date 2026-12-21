@@ -52,7 +52,7 @@ export class ObrasListComponent implements OnInit, OnDestroy {
     });
   }
   busqueda = '';
-  filtroAnio = '';
+  filtroAnio: number | '' = '';
   filtroEstado = '';
   filtroTipoContratacion = '';
   filtroNumeroLicitacionConcurso = '';
@@ -66,7 +66,7 @@ export class ObrasListComponent implements OnInit, OnDestroy {
   get obrasFiltradas() {
     const texto = this.busqueda.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const numeroLicitacionConcurso = this.filtroNumeroLicitacionConcurso.trim().toLowerCase();
-    return this.obras.filter(o => (!this.filtroAnio || String(o.anioObra) === this.filtroAnio)
+    return this.obras.filter(o => (this.filtroAnio === '' || o.anioObra === this.filtroAnio)
       && (!this.filtroEstado || o.estadoSeguimiento?.nombre === this.filtroEstado)
       && (!this.filtroTipoContratacion || o.modalidadContratacion?.nombre === this.filtroTipoContratacion)
       && (!numeroLicitacionConcurso || o.numeroContrato?.toLowerCase().includes(numeroLicitacionConcurso))

@@ -250,7 +250,7 @@
                     <mat-icon>visibility</mat-icon> Vista previa
                   </button>
                 } @else {
-                  @if (puedeEditar(certificado)) {
+                  @if (certificado.estado === 'BORRADOR') {
                     <button
                       type="button"
                       class="btn-validacion"

@@ -211,10 +211,19 @@
                   </button>
                 }
                 @if (estaValidado(certificado)) {
-                  <span class="documentos-titulo nivel-redeterminacion">Redeterminación <small>PDF</small></span>
-                  <button type="button" class="btn-readecuacion nivel-redeterminacion" (click)="abrirReadecuacion(certificado)">
+                  <button type="button" class="btn-readecuacion" (click)="abrirReadecuacion(certificado)">
                     {{ certificado.readecuacion ? 'Editar readecuación' : 'Readecuación de precios' }}
                   </button>
+                  @if (certificado.readecuacion?.estado === 'BORRADOR') {
+                    <button type="button" class="btn-validacion" [disabled]="cambiandoValidacionId !== null" (click)="validarReadecuacion(certificado)">
+                      Validar readecuación
+                    </button>
+                  } @else if (certificado.readecuacion?.estado === 'APROBADO') {
+                    <button type="button" class="btn-validacion quitar" [disabled]="cambiandoValidacionId !== null" (click)="desvalidarReadecuacion(certificado)">
+                      Desvalidar readecuación
+                    </button>
+                  }
+                  <span class="documentos-titulo nivel-redeterminacion">Redeterminación <small>PDF</small></span>
                   @if (certificado.readecuacion?.estado === 'BORRADOR') {
                     <button type="button" class="btn-imprimir nivel-redeterminacion" [disabled]="generandoVistaPrevia" (click)="abrirVistaPrevia('readecuacion', certificado)">
                       <mat-icon>visibility</mat-icon> Vista Readec.
@@ -222,13 +231,7 @@
                     <button type="button" class="btn-imprimir nivel-redeterminacion" [disabled]="generandoVistaPrevia" (click)="abrirVistaPreviaAnexoII(certificado)">
                       <mat-icon>visibility</mat-icon> Vista Anexo II
                     </button>
-                    <button type="button" class="btn-validacion nivel-redeterminacion" [disabled]="cambiandoValidacionId !== null" (click)="validarReadecuacion(certificado)">
-                      Validar readecuación
-                    </button>
                   } @else if (certificado.readecuacion?.estado === 'APROBADO') {
-                    <button type="button" class="btn-validacion quitar nivel-redeterminacion" [disabled]="cambiandoValidacionId !== null" (click)="desvalidarReadecuacion(certificado)">
-                      Desvalidar readecuación
-                    </button>
                     <button type="button" class="btn-imprimir principal nivel-redeterminacion" (click)="imprimirReadecuacion(certificado)">
                       <mat-icon>picture_as_pdf</mat-icon> Readec.
                     </button>

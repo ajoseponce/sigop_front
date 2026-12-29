@@ -190,6 +190,26 @@
                     Editar foja
                   </button>
                 }
+                @if (estaValidado(certificado) && puedeEditar(certificado)) {
+                  <button
+                    type="button"
+                    class="btn-validacion quitar"
+                    [disabled]="cambiandoValidacionId !== null"
+                    (click)="desvalidarCertificado(certificado)"
+                  >
+                    Desvalidar
+                  </button>
+                }
+                @if (certificado.estado === 'BORRADOR') {
+                  <button
+                    type="button"
+                    class="btn-validacion"
+                    [disabled]="cambiandoValidacionId !== null"
+                    (click)="validarCertificado(certificado)"
+                  >
+                    Validar
+                  </button>
+                }
                 @if (estaValidado(certificado)) {
                   <span class="documentos-titulo nivel-redeterminacion">Redeterminación <small>PDF</small></span>
                   <button type="button" class="btn-readecuacion nivel-redeterminacion" (click)="abrirReadecuacion(certificado)">
@@ -216,16 +236,6 @@
                       <mat-icon>picture_as_pdf</mat-icon> {{ generandoVistaPrevia ? 'Generando…' : 'Anexo II' }}
                     </button>
                   }
-                  @if (puedeEditar(certificado)) {
-                    <button
-                      type="button"
-                      class="btn-validacion quitar"
-                      [disabled]="cambiandoValidacionId !== null"
-                      (click)="desvalidarCertificado(certificado)"
-                    >
-                      Desvalidar
-                    </button>
-                  }
                   <span class="documentos-titulo nivel-basico">Certificado básico <small>PDF</small></span>
                   <button type="button" class="btn-imprimir nivel-basico" (click)="imprimirFoja(certificado)">
                     <mat-icon>picture_as_pdf</mat-icon> Foja
@@ -250,16 +260,6 @@
                     <mat-icon>visibility</mat-icon> Vista previa
                   </button>
                 } @else {
-                  @if (certificado.estado === 'BORRADOR') {
-                    <button
-                      type="button"
-                      class="btn-validacion"
-                      [disabled]="cambiandoValidacionId !== null"
-                      (click)="validarCertificado(certificado)"
-                    >
-                      Validar
-                    </button>
-                  }
                   <span class="documentos-titulo nivel-basico">Certificado básico <small>PDF</small></span>
                   <button
                     type="button" class="btn-imprimir nivel-basico"
